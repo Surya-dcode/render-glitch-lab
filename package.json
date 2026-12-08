@@ -1,0 +1,10 @@
+{
+  "name": "render-glitch-lab",
+  "private": true,
+  "description": "Three real-time rendering glitches in three.js, each with a switch to cause it, a switch to fix it, and a pixel count. No dependencies, no build step.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "serve": "python3 -m http.server 8000 --directory site"
+  }
+}

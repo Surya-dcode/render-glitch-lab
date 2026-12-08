@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Render glitch lab</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+          "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.35.3/build/index.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <h1>Render glitch lab</h1>
+      <p>
+        Three rendering glitches in three.js, each with a switch that causes it, a switch that fixes it, and a count of
+        the bad pixels read back from the GPU with
+        <code>readPixels</code>. Drag to orbit, scroll to zoom.
+      </p>
+      <p class="gpu">GPU: <span id="gpu">checking</span></p>
+      <p id="error" class="error" role="alert" hidden></p>
+    </header>
+
+    <main>
+      <section id="nan-bloom">
+        <h2>1. One NaN pixel blacks out the frame through bloom</h2>
+        <div class="stage" data-stage></div>
+        <div class="controls">
+          <fieldset>
+            <legend>Cause</legend>
+            <label><input type="radio" name="nb-cause" value="none" checked /> None</label>
+            <label><input type="radio" name="nb-cause" value="normals" /> Porch lamp with zero normals</label>
+            <label><input type="radio" name="nb-cause" value="forced" /> One forced NaN pixel</label>
+          </fieldset>
+          <fieldset>
+            <legend>Fix</legend>
+            <label><input type="radio" name="nb-fix" value="none" checked /> None</label>
+            <label><input type="radio" name="nb-fix" value="noBloom" /> Remove bloom</label>
+            <label><input type="radio" name="nb-fix" value="scrub" /> Scrub NaN/Inf before bloom</label>
+            <label><input type="radio" name="nb-fix" value="repair" /> Repair the lamp's normals</label>
+          </fieldset>
+          <fieldset>
+            <legend>Options</legend>
+            <label><input type="radio" name="nb-behind" value="black" checked /> Black behind the canvas</label>
+            <label><input type="radio" name="nb-behind" value="page" /> Light page behind the canvas</label>
+            <button type="button" data-action="bisect">Bisect effects</button>
+          </fieldset>
+        </div>
+        <p class="readout" data-readout>Measuring</p>
+        <div class="bisect" data-bisect hidden></div>
+      </section>
+
+      <section id="speckle">
+        <h2>2. Black speckles from zero normals, worse when zoomed out</h2>
+        <div class="stage" data-stage></div>
+        <div class="controls">
+          <fieldset>
+            <legend>Cause</legend>
+            <label><input type="radio" name="sp-cause" value="none" /> None</label>
+            <label
+              ><input type="radio" name="sp-cause" value="normals" checked /> Piping and buttons with zero
+              normals</label
+            >
+          </fieldset>
+          <fieldset>
+            <legend>Fix</legend>
+            <label><input type="radio" name="sp-fix" value="none" checked /> None</label>
+            <label><input type="radio" name="sp-fix" value="repair" /> Repair only the broken normals</label>
+          </fieldset>
+          <fieldset>
+            <legend>Render path</legend>
+            <label><input type="radio" name="sp-path" value="float" checked /> Half-float target, 4x MSAA</label>
+            <label><input type="radio" name="sp-path" value="canvas" /> Straight to the 8-bit canvas</label>
+          </fieldset>
+          <fieldset>
+            <legend>Camera distance</legend>
+            <select name="sp-distance"></select>
+            <button type="button" data-action="sweep">Measure every distance</button>
+          </fieldset>
+        </div>
+        <p class="readout" data-readout>Measuring</p>
+        <div class="sweep" data-sweep hidden></div>
+      </section>
+
+      <section id="zfight">
+        <h2>3. Z-fighting where coplanar faces meet</h2>
+        <div class="stage" data-stage></div>
+        <div class="controls">
+          <fieldset>
+            <legend>Fix</legend>
+            <label><input type="radio" name="zf-fix" value="none" checked /> None (near 0.01, far 5000)</label>
+            <label><input type="radio" name="zf-fix" value="polygonOffset" /> polygonOffset on a copied material</label>
+            <label
+              ><input type="radio" name="zf-fix" value="polygonOffsetShared" /> polygonOffset on the shared
+              material</label
+            >
+            <label><input type="radio" name="zf-fix" value="nudge" /> Nudge the geometry 1 cm</label>
+            <label><input type="radio" name="zf-fix" value="logDepth" /> logarithmicDepthBuffer</label>
+            <label><input type="radio" name="zf-fix" value="tightNear" /> Tighter near/far (0.5, 300)</label>
+          </fieldset>
+          <fieldset>
+            <legend>Options</legend>
+            <label><input type="checkbox" name="zf-moving" checked /> Sway the camera</label>
+          </fieldset>
+        </div>
+        <div class="table" data-readout>Measuring</div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Source and write-up: see the README in the repository.</p>
+    </footer>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
