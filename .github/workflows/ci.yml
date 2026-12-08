@@ -24,7 +24,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: node --test
-        run: node --test tests/
+        run: node --test tests/*.test.js
 
       - name: Syntax check of the page modules and tools
         run: |
